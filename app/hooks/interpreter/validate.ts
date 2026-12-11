@@ -223,6 +223,14 @@ export function checkSource(source: string): SourceProblem[] {
     hint('The program does nothing: add a top-level call such as result = Name(a1).');
   }
 
+  if (visitor.hiddenInits.size > 0) {
+    hint(
+      `${[...visitor.hiddenInits].join(' and ')} got an array other than ` +
+      'the drawn table, so changes to it are not shown. Pass the table ' +
+      'itself with low/high indices, and copy merged values back into it.',
+    );
+  }
+
   const actions = visitor.steps.flatMap(step => step.actions);
   const usesArrays = /\barr\s*[[(]/.test(source);
   if (usesArrays && !actions.some(a => a.cmd === 'vis_init')) {

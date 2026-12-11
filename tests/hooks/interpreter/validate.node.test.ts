@@ -181,6 +181,66 @@ x = a1[0]
 `)).toEqual([expect.objectContaining({ kind: 'hint' })]);
   });
 
+  it('hints when a function gets an array other than the drawn table', () => {
+    // From a real AI Tutor generation (merge sort on copied halves)
+    const problems = checkSource(`a1 = arr[38, 27, 43, 3]
+
+fun Merge_Sort(@init<table> array):
+    n = length(array)
+    if (n <= 1):
+        return array
+    end if
+    mid = floor(n / 2)
+    left = arr(mid, 0)
+    right = arr(n - mid, 0)
+    for (i = 0; i < mid; i += 1):
+        left[i] = array[i]
+    end for
+    for (i = 0; i < n - mid; i += 1):
+        right[i] = array[mid + i]
+    end for
+    left = Merge_Sort(left)
+    right = Merge_Sort(right)
+    return array
+end fun
+
+result = Merge_Sort(a1)
+`);
+    expect(problems).toEqual([{
+      kind: 'hint',
+      line: undefined,
+      column: undefined,
+      message: expect.stringMatching(
+        /^Merge_Sort got an array other than the drawn table/,
+      ),
+    }]);
+    expect(problems[0].message.length).toBeLessThanOrEqual(200);
+  });
+
+  it('does not hint when helpers get the drawn table itself', () => {
+    // An @init buffer passed along with the table is not drawn, but its
+    // values are copied into the table, so nothing is lost
+    expect(checkSource(`a1 = arr[3, 1, 2]
+
+fun Sort(@init<table> array, low, high):
+    temp = arr(3, 0)
+    if (low < high):
+        Copy(array, temp, low)
+        Sort(array, low + 1, high)
+    end if
+    return array
+end fun
+
+fun Copy(@init<table> array, @init<table> buffer, k):
+    buffer[k] = array[k]
+    array[k] = buffer[k]
+    return array
+end fun
+
+result = Sort(a1, 0, 2)
+`)).toEqual([]);
+  });
+
   it('reports nothing for blank code', () => {
     expect(checkSource('')).toEqual([]);
     expect(checkSource('  \n// just a comment\n')).toEqual([]);

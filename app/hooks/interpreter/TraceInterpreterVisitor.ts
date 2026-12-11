@@ -61,6 +61,10 @@ export default class TraceInterpreterVisitor
   // that frame runs, @init on another array (a helper's temporary, a merge
   // sort half) is ignored, so the table doesn't jump between arrays.
   private visualizedDepth = 0;
+  // Functions whose @init parameter got an array that couldn't be shown,
+  // because another table was still in use, in a call not given that table
+  // (e.g. merge sort on copied halves): their changes are not drawn
+  readonly hiddenInits = new Set<string>();
 
   /**
    * Whether an @init on `value` may show it, from a frame at `depth`.
@@ -477,6 +481,8 @@ export default class TraceInterpreterVisitor
     const paramCtxs = funcCtx.paramList()?.param() || [];
     const newScope: Scope = new Map();
     const initActions: TraceAction[] = [];
+    const passesTable = this.visualized !== null &&
+      args.includes(this.visualized);
     paramCtxs.forEach((pCtx, i) => {
       const pName = pCtx.ID().getText();
       const val = args[i];
@@ -492,7 +498,13 @@ export default class TraceInterpreterVisitor
             hasInit = true;
             // Skip non-arrays, the array already shown (recursion), and other
             // arrays while the call that showed the table is still running
-            if (!this.canVisualize(val, this.callStack.length + 1)) continue;
+            if (!this.canVisualize(val, this.callStack.length + 1)) {
+              // A buffer passed along with the table is fine
+              if (Array.isArray(val) && !passesTable) {
+                this.hiddenInits.add(name);
+              }
+              continue;
+            }
             action.params.data = snapshotVal;
             initActions.push(action);
             this.visualized = val;

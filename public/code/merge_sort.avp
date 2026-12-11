@@ -1,0 +1,53 @@
+// Merge Sort
+
+a1 = arr[38, 27, 43, 3, 9, 82, 10]
+
+fun Merge_Sort(@init<table> array, low, high):
+    if (low < high):
+        mid = floor((low + high) / 2)
+        Merge_Sort(array, low, mid)
+        Merge_Sort(array, mid + 1, high)
+        Merge(array, low, mid, high)
+    end if
+    return array
+end fun
+
+// Merges the sorted runs array[low..mid] and array[mid+1..high]
+fun Merge(array, low, mid, high):
+    // Merge into a temporary array, which is not drawn
+    temp = arr(high - low + 1, 0)
+    i = low
+    j = mid + 1
+    t = 0
+
+    while (i <= mid and j <= high):
+        @mark<i, outline, yellow> @mark<j, outline, yellow> if (array[i] <= array[j]):
+            temp[t] = array[i]
+            i += 1
+        else:
+            temp[t] = array[j]
+            j += 1
+        end if
+        t += 1
+    end while
+
+    // One run is used up: take the rest of the other
+    while (i <= mid):
+        temp[t] = array[i]
+        i += 1
+        t += 1
+    end while
+    while (j <= high):
+        temp[t] = array[j]
+        j += 1
+        t += 1
+    end while
+
+    // Copy the merged run back into the table
+    for (t = 0; t < length(temp); t += 1):
+        array[low + t] = temp[t]
+    end for
+    @log<info, "Merged a run"> return array
+end fun
+
+result = Merge_Sort(a1, 0, length(a1) - 1)
