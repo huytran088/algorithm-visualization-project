@@ -286,6 +286,21 @@ ${document.getElementById('sourceCode')!.innerHTML}`;
     },
     {
       img: [
+        `${RouteBaseName}img/merge-sort_light.png`,
+        `${RouteBaseName}img/merge-sort_dark.png`,
+      ],
+      title: 'Merge Sort',
+      tags: [
+        'Intermediate',
+        'Array',
+        'Divide and Conquer',
+        'Sort',
+        'O(n log n)',
+      ],
+      href: `${RouteBaseName}run?algorithm=merge_sort`,
+    },
+    {
+      img: [
         `${RouteBaseName}img/linear-search_light.png`,
         `${RouteBaseName}img/linear-search_dark.png`,
       ],

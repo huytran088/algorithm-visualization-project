@@ -30,6 +30,22 @@ describe('interpreter', () => {
     expect(new TsInterpreterVisitor().visit(parse(source))).toBeTypeOf('string');
   });
 
+  it('draws every merge of the bundled merge sort on the table', () => {
+    const source = readFileSync(join(codeDir, 'merge_sort.avp'), 'utf8');
+    const actions = trace(source).flatMap(step => step.actions);
+
+    const init = actions.filter(a => a.cmd === 'vis_init');
+    expect(init).toHaveLength(1);
+    const table = [...init[0].params.data!];
+    for (const a of actions) {
+      if (a.cmd === 'vis_update') table[a.params.index!] = a.params.value;
+    }
+
+    // 7 items: runs 0..3 (2 + 2 + 4 writes), 4..6 (2 + 3), then all 7
+    expect(actions.filter(a => a.cmd === 'vis_update')).toHaveLength(20);
+    expect(table).toEqual([3, 9, 10, 27, 38, 43, 82]);
+  });
+
   it('evaluates arithmetic and assignment operators', () => {
     expect(finalValue('x = 2 + 3 * 4\n', 'x')).toBe(14);
     expect(finalValue('x = 10\nx -= 4\n', 'x')).toBe(6);
