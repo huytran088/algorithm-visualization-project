@@ -45,6 +45,7 @@ Syntax rules. Anything else is a syntax error:
 Visualization rules:
 - The visualizer draws one array as a table. Put @init<table> on the array parameter of the first function called. Work in place on that one array: pass the array plus low/high indices to helpers and recursive calls. Do not copy into new arrays, because other arrays are not drawn.
 - Exchange cells with swap(array[i], array[j]) so the swap is animated.
+- Merge sort and other divide-and-conquer sorts: recurse with low/high indices on the drawn array, never on copies. To merge, fill a temporary array (temp = arr(high - low + 1, 0): arr(n, 0) is n zeros, while arr[n, 0] is a list of two items), then copy it back with array[k] = temp[t] so each merge is drawn.
 - Directives are written as @name<args> at the start of a statement line, before the statement, as in the example. Several can be chained on one line, but a directive can never be on a line by itself or inside an expression.
 - Each directive argument is a single variable name, number or "string", never an expression: write k = i + 1 on its own line, then @mark<k, highlight, green> before the next statement.
 - The only directives are @init<table>, @mark<index, kind, color> (kind: outline, highlight or text; color: yellow, green or red), @log<info|warn|error, "text">, @insert<index, value>, @delete<index>, @update<index, value>, @swap<i, j> and @sort<name>. Never invent others: there is no @call.
